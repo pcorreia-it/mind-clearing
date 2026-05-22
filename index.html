@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Clearing</title>
+    <style>
+        :root {
+            --bg-color: #f9f9f9;
+            --text-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --free-color: #f39c12;
+            --sheets-color: #0f9d58;
+            --intervention-bg: #fffbe6;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            transition: background-color 0.8s ease;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 90%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+        }
+
+        h2.trigger-text {
+            font-size: 1.8rem;
+            font-weight: 400;
+            line-height: 1.4;
+            margin-bottom: 2rem;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        button {
+            background-color: white;
+            border: 1px solid #ddd;
+            color: var(--text-color);
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            width: 100%;
+        }
+
+        button:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        button.primary {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+        }
+
+        button.primary:hover {
+            background-color: #2980b9;
+        }
+
+        button.success {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+        }
+
+        button.success:hover {
+            background-color: #27ae60;
+        }
+
+        button.sheets {
+            background-color: var(--sheets-color);
+            color: white;
+            border: none;
+        }
+
+        button.sheets:hover {
+            background-color: #0b8043;
+        }
+        
+        input[type="text"] {
+            padding: 15px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            font-family: var(--font-family);
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .transcription-box {
+            min-height: 80px;
+            margin-top: 30px;
+            padding: 20px;
+            font-size: 1.2rem;
+            color: #555;
+            border-left: 4px solid var(--accent-color);
+            text-align: left;
+            background: white;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            word-wrap: break-word;
+        }
+
+        .status-indicator {
+            margin-top: 25px;
+            font-size: 0.95rem;
+            color: #95a5a6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 20px;
+        }
+
+        .mic-icon {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #e74c3c;
+            animation: pulse 1.5s infinite;
+        }
+
+        .mic-icon.listening-command {
+            background-color: var(--success-color);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            background: #fadbd8;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .action-links {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .action-links button {
+            padding: 12px 10px;
+            font-size: 1rem;
+        }
+
+        [contenteditable="true"] {
+            outline: none;
+            cursor: text;
+        }
+        [contenteditable="true"]:focus {
+            border-left-color: var(--success-color);
+            background-color: #fdfdfd;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            h2.trigger-text { font-size: 1.4rem; }
+            button { padding: 12px 15px; font-size: 1rem; }
+            .action-links { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Tela 1: Identificação -->
+        <div id="welcome-view" class="view active">
+            <h1>Bem-vindo(a).</h1>
+            <div id="error-container"></div>
+            <h2 class="trigger-text">Quem está a operar o assistente hoje?</h2>
+            <input type="text" id="user-name-input" placeholder="Digite o seu nome...">
+            <button class="primary" onclick="saveNameAndProceed()">Continuar</button>
+        </div>
+
+        <!-- Tela 2: Seleção de Modo -->
+        <div id="mode-view" class="view">
+            <h1>Como deseja usar o assistente hoje?</h1>
+            <div class="btn-grid">
+                <button class="primary" onclick="selectMode('Registo de Feitos', 'registo')">Registar o que foi feito</button>
+                <button class="primary" onclick="selectMode('Planeamento e Recolha', 'planeamento')" style="background-color: #8e44ad;">Planeamento / Recolha de tarefas</button>
+            </div>
+        </div>
+
+        <!-- Tela 3: Tipo de Inserção -->
+        <div id="type-view" class="view">
+            <h1>Como prefere capturar as suas ideias?</h1>
+            <p id="selected-mode-text" style="color: #7f8c8d; margin-bottom: 20px;"></p>
+            <div class="btn-grid">
+                <button class="primary" onclick="selectType('livre')" style="background-color: var(--free-color);">Inserção Livre (Desabafo Contínuo)</button>
+                <button class="primary" onclick="selectType('guiada')">Inserção Guiada (Mental Triggers)</button>
+            </div>
+        </div>
+
+        <!-- Tela 4: Setup da Sessão (Categorias - Somente Guiada) -->
+        <div id="setup-view" class="view">
+            <h1>Dê espaço à criatividade.<br>Liberte a sua mente de tarefas agora.</h1>
+            <div class="btn-grid" id="category-buttons">
+                <!-- Botões gerados via JS -->
+            </div>
+            <button class="primary" onclick="startSession('todas')" id="btn-todas" style="margin-top: 20px;">Sessão Completa</button>
+        </div>
+
+        <!-- Tela 5: Principal de Captura -->
+        <div id="capture-view" class="view">
+            <h2 id="trigger-display" class="trigger-text"></h2>
+            
+            <div class="transcription-box" id="transcription-display" contenteditable="true" oninput="handleManualEdit()" onblur="handleManualBlur()">
+                <em>A ouvir...</em>
+            </div>
+            <p style="font-size: 0.8rem; color: #aaa; margin-top: 5px;">(Clique no texto para editar manualmente)</p>
+
+            <div class="status-indicator">
+                <div class="mic-icon" id="mic-status"></div>
+                <span id="status-text">Diga a sua tarefa ou comandos como "Avançar" ou "Parar"</span>
+            </div>
+
+            <div class="action-links">
+                <button id="btn-voltar" onclick="prevTrigger()">&laquo; Voltar</button>
+                <button onclick="endSession()" style="color: #e74c3c;">Parar Recolha</button>
+                <button id="btn-avancar" onclick="skipTrigger()">Avançar &raquo;</button>
+            </div>
+        </div>
+
+        <!-- Tela 6: Confirmação Inteligente -->
+        <div id="confirmation-view" class="view">
+            <h2 class="trigger-text">Entendido. Deseja continuar?</h2>
+            
+            <div class="transcription-box" id="confirmation-text" contenteditable="true" oninput="handleConfirmationEdit()" style="background-color: #f1f8ff;"></div>
+            <p style="font-size: 0.8rem; color: #aaa; margin-top: 5px;">(Pode editar o texto acima se precisar)</p>
+            
+            <div class="status-indicator">
+                <div class="mic-icon listening-command" id="mic-status-confirm"></div>
+                <span>Diga "Sim" ou use os botões</span>
+            </div>
+
+            <div class="btn-grid" style="margin-top: 20px;">
+                <button class="success" onclick="confirmAndNext()">Sim, avançar</button>
+                <button onclick="resumeListening()">Não, quero adicionar mais</button>
+            </div>
+        </div>
+
+        <!-- Tela 7: Intervenção (Resgate) -->
+        <div id="intervention-view" class="view">
+            <h2 class="trigger-text">Precisa de mais tempo?</h2>
+            <div class="btn-grid">
+                <button class="primary" onclick="addTime()">+15 Segundos</button>
+                <button onclick="skipTrigger()">Não, pode pular</button>
+            </div>
+        </div>
+
+        <!-- Tela 8: Conclusão e Exportação -->
+        <div id="summary-view" class="view">
+            <h1>Sessão Concluída.</h1>
+            <h2 class="trigger-text" style="font-size: 1.5rem; color: var(--accent-color);">A sua mente está mais leve.</h2>
+            <p id="summary-stats" style="margin-bottom: 30px; font-size: 1.1rem; color: #7f8c8d;"></p>
+            
+            <div class="btn-grid">
+                <button class="sheets" id="btn-sheets" onclick="sendToGoogleSheets()">Enviar para o Google Sheets</button>
+                <button class="primary" onclick="exportToObsidian()">Guardar para o Obsidian (.md)</button>
+                <button onclick="location.reload()">Iniciar Nova Sessão</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados Estruturados do Documento (Mental Triggers)
+        const db = [
+            { id: 'trabalho', titulo: 'Trabalho', gatilhos: [
+                "Valores, visão e missão da empresa", "Treinamento de liderança", "Gestão de tempo", "Desenvolvimento pessoal", "Habilidades para aprender ou melhorar", "Livros para ler", "Decisões para comunicar aos colegas", "Networking", "Tarefas para dizer 'não'", "Ideias para expansão", "Reuniões com colegas de trabalho", "Reuniões com fornecedores", "Contratações ou demissões", "Eventos ou reuniões para planear", "Projetos de marketing e publicidade", "Pesquisa de concorrentes", "Acompanhamento de prospetos", "Compromissos aos clientes", "Reclamações para resolver", "Contabilidade e pagamentos", "Organização da caixa de entrada"
+            ]},
+            { id: 'pessoal', titulo: 'Pessoal', gatilhos: [
+                "Valores e visão pessoal", "Metas pessoais", "Saúde física, exercícios e nutrição", "Saúde mental e espiritual", "Médicos, dentistas e especialistas", "Educação e livros para ler", "Hobbies e talentos", "Ideias para recreação e férias", "Visão e metas financeiras", "Reforma", "Orçamento e contas a pagar", "Imóveis e investimentos", "Compromissos à família", "Discussões com parceiro ou filhos", "Eventos familiares e aniversários"
+            ]},
+            { id: 'casa', titulo: 'Amigos e Casa', gatilhos: [
+                "Compromissos com amigos", "Pessoas para conhecer melhor", "Eventos sociais ou desportivos", "Projetos de serviço comunitário", "Itens emprestados para devolver", "Áreas para organizar ou limpar", "Manutenção de canalização, eletricidade ou telhado", "Decoração e móveis", "Eletrodomésticos e eletrónicos", "Manutenção de veículos", "Ideias para melhorias na casa"
+            ]}
+        ];
+
+        // Variáveis de Estado Global
+        let currentUser = "";
+        let currentSessionMode = "Registo";
+        let currentSessionTag = "registo";
+        let currentSessionType = "guiada"; // "guiada" ou "livre"
+        let sessionId = "";
+        
+        let currentQueue = [];
+        let currentIndex = 0;
+        let capturedTasks = []; 
+        let currentViewId = 'welcome-view';
+        
+        let timerPrincipal;
+        let timerSilencio;
+        let timerIntervencao;
+        
+        let currentTranscription = "";
+        let isRecognizing = false;
+        let sessionStartTime = 0;
+        let totalTimeSeconds = 0;
+
+        // Gerador de ID único de Sessão
+        function generateSessionId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        // Setup APIs de Voz
+        const synth = window.speechSynthesis;
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        let isSupported = true;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'pt-PT';
+
+            recognition.onstart = () => { isRecognizing = true; };
+            recognition.onend = () => { 
+                isRecognizing = false;
+                // Reinicia automaticamente se estiver no modo livre e não foi comandado a parar
+                if (currentSessionType === 'livre' && currentViewId === 'capture-view') {
+                    safeStartRecognition();
+                }
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+
+                // Lógica especial se estiver na tela de Confirmação (comandos de voz)
+                if (currentViewId === 'confirmation-view') {
+                    let cmd = finalTranscript.toLowerCase().trim().replace(/[.,?!]/g, '');
+                    if (cmd.includes('sim') || cmd.includes('continuar') || cmd.includes('avançar')) {
+                        confirmAndNext();
+                    } else if (cmd.includes('não') || cmd.includes('adicionar')) {
+                        resumeListening();
+                    }
+                    return;
+                }
+
+                // Lógica especial de comandos na tela principal de Captura
+                if (currentViewId === 'capture-view') {
+                    let cmd = finalTranscript.toLowerCase().trim().replace(/[.,?!]/g, '');
+                    
+                    if (currentSessionType === 'guiada' && (cmd === 'avançar' || cmd === 'continuar' || cmd === 'pular' || cmd === 'próximo')) {
+                        skipTrigger();
+                        return;
+                    } else if (cmd === 'parar' || cmd === 'parar recolha' || cmd === 'concluir' || cmd === 'finalizar' || cmd === 'encerrar') {
+                        endSession();
+                        return;
+                    }
+                }
+
+                clearTimeouts(); 
+                
+                if (document.activeElement !== document.getElementById('transcription-display')) {
+                    if (finalTranscript) {
+                        currentTranscription += " " + finalTranscript;
+                        currentTranscription = currentTranscription.trim();
+                    }
+                    document.getElementById('transcription-display').innerHTML = currentTranscription + '<i style="color:#bdc3c7;">' + interimTranscript + '</i>';
+                }
+
+                // Comportamento do silêncio depende do tipo de sessão
+                if (currentSessionType === 'guiada') {
+                    timerSilencio = setTimeout(() => {
+                        if (currentTranscription.trim() !== "" && document.activeElement !== document.getElementById('transcription-display')) {
+                            showConfirmation();
+                        }
+                    }, 2500);
+                }
+                // Se for 'livre', não há timer de silêncio para pular. Apenas escuta continuamente.
+            };
+
+            recognition.onerror = (event) => {
+                console.log("Erro de reconhecimento: " + event.error);
+                if(event.error === 'not-allowed') {
+                    showError("O acesso ao microfone foi negado.");
+                }
+            };
+        } else {
+            isSupported = false;
+        }
+
+        function showError(msg) {
+            const errDiv = document.getElementById('error-container');
+            errDiv.innerHTML = `<div class="error-message">${msg}</div>`;
+        }
+
+        window.onload = () => {
+            if (!isSupported) {
+                showError("O seu navegador não suporta a API de reconhecimento de voz. Por favor, use Chrome ou Edge.");
+                document.querySelector('.primary').style.display = 'none';
+                return;
+            }
+
+            // Tenta recuperar o nome da última sessão do navegador para facilitar
+            const savedName = localStorage.getItem('mindClearingUserName');
+            if (savedName) {
+                document.getElementById('user-name-input').value = savedName;
+            }
+
+            const btns = document.getElementById('category-buttons');
+            db.forEach(cat => {
+                let btn = document.createElement('button');
+                btn.innerText = cat.titulo;
+                btn.onclick = () => startSession(cat.id);
+                btns.appendChild(btn);
+            });
+        };
+
+        // Troca de Telas
+        function showView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            currentViewId = id;
+            
+            if (id === 'intervention-view' || id === 'confirmation-view') {
+                document.body.style.backgroundColor = 'var(--intervention-bg)';
+            } else {
+                document.body.style.backgroundColor = 'var(--bg-color)';
+            }
+        }
+
+        // Fluxo Inicial
+        function saveNameAndProceed() {
+            const nameInput = document.getElementById('user-name-input').value.trim();
+            if (nameInput === "") {
+                alert("Por favor, insira o seu nome.");
+                return;
+            }
+            currentUser = nameInput;
+            localStorage.setItem('mindClearingUserName', currentUser);
+            showView('mode-view');
+        }
+
+        function selectMode(displayName, tag) {
+            currentSessionMode = displayName;
+            currentSessionTag = tag;
+            document.getElementById('selected-mode-text').innerText = `Modo: ${displayName}`;
+            showView('type-view');
+        }
+
+        function selectType(type) {
+            currentSessionType = type;
+            sessionId = generateSessionId();
+            
+            if (type === 'livre') {
+                startFreeFlowSession();
+            } else {
+                showView('setup-view');
+            }
+        }
+
+        // Início da Inserção Livre
+        function startFreeFlowSession() {
+            currentQueue = ["Desabafo Livre"];
+            currentIndex = 0;
+            capturedTasks = [];
+            sessionStartTime = Date.now();
+            
+            document.getElementById('btn-voltar').style.display = 'none';
+            document.getElementById('btn-avancar').style.display = 'none';
+            document.getElementById('status-text').innerText = 'Fale livremente sem pressa. Diga "Parar recolha" quando terminar.';
+
+            loadTrigger();
+        }
+
+        // Inicia a sessão Guiada (Mental Triggers)
+        function startSession(categoryId) {
+            currentQueue = [];
+            if (categoryId === 'todas') {
+                db.forEach(c => currentQueue = currentQueue.concat(c.gatilhos));
+            } else {
+                const cat = db.find(c => c.id === categoryId);
+                if (cat) currentQueue = [...cat.gatilhos];
+            }
+            currentIndex = 0;
+            capturedTasks = [];
+            sessionStartTime = Date.now();
+            
+            document.getElementById('btn-voltar').style.display = 'block';
+            document.getElementById('btn-avancar').style.display = 'block';
+            document.getElementById('status-text').innerText = 'Diga a sua tarefa ou comandos como "Avançar" ou "Parar"';
+
+            loadTrigger();
+        }
+
+        function safeStartRecognition() {
+            if (recognition && !isRecognizing) {
+                try { recognition.start(); } catch(e) { console.warn(e); }
+            }
+        }
+
+        function safeStopRecognition() {
+            if (recognition && isRecognizing) {
+                try { recognition.stop(); } catch(e) { console.warn(e); }
+            }
+        }
+
+        function handleManualEdit() {
+            clearTimeouts();
+            currentTranscription = document.getElementById('transcription-display').innerText.replace('A ouvir...', '').trim();
+            
+            if (currentSessionType === 'guiada') {
+                timerSilencio = setTimeout(() => {
+                    if (currentTranscription.trim() !== "") showConfirmation();
+                }, 10000); 
+            }
+        }
+
+        function handleManualBlur() {
+            clearTimeouts();
+            currentTranscription = document.getElementById('transcription-display').innerText.replace('A ouvir...', '').trim();
+            
+            if (currentSessionType === 'guiada') {
+                if (currentTranscription !== "") {
+                    timerSilencio = setTimeout(() => showConfirmation(), 1500); 
+                } else {
+                    timerPrincipal = setTimeout(() => triggerIntervention(), 30000); 
+                }
+            }
+        }
+
+        function handleConfirmationEdit() {
+            currentTranscription = document.getElementById('confirmation-text').innerText.replace(/"/g, '').trim();
+        }
+
+        function loadTrigger() {
+            if (currentIndex >= currentQueue.length) {
+                endSession();
+                return;
+            }
+
+            clearTimeouts();
+            safeStopRecognition();
+            
+            currentTranscription = "";
+            document.getElementById('transcription-display').innerHTML = "<em>A ouvir...</em>";
+            
+            if (currentSessionType === 'guiada') {
+                document.getElementById('btn-voltar').disabled = (currentIndex === 0);
+            }
+
+            const trigger = currentQueue[currentIndex];
+            document.getElementById('trigger-display').innerText = trigger;
+            showView('capture-view');
+
+            const utterance = new SpeechSynthesisUtterance(trigger);
+            utterance.lang = 'pt-PT';
+            utterance.rate = 1.0;
+            
+            utterance.onend = () => {
+                if (currentViewId === 'capture-view') {
+                    safeStartRecognition();
+                    if (currentSessionType === 'guiada') {
+                        timerPrincipal = setTimeout(() => triggerIntervention(), 30000);
+                    }
+                }
+            };
+            
+            utterance.onerror = () => {
+                if (currentViewId === 'capture-view') {
+                    safeStartRecognition();
+                    if (currentSessionType === 'guiada') {
+                        timerPrincipal = setTimeout(() => triggerIntervention(), 30000);
+                    }
+                }
+            }
+
+            synth.speak(utterance);
+        }
+
+        function prevTrigger() {
+            if (currentIndex > 0 && currentSessionType === 'guiada') {
+                synth.cancel();
+                currentIndex--;
+                loadTrigger();
+            }
+        }
+
+        function showConfirmation() {
+            clearTimeouts();
+            safeStopRecognition();
+            
+            currentTranscription = document.getElementById('transcription-display').innerText.replace('A ouvir...', '').trim();
+            document.getElementById('confirmation-text').innerText = `"${currentTranscription}"`;
+            showView('confirmation-view');
+            
+            const utterance = new SpeechSynthesisUtterance("Entendido. Deseja continuar?");
+            utterance.lang = 'pt-PT';
+            utterance.onend = () => { safeStartRecognition(); };
+            synth.speak(utterance);
+        }
+
+        function confirmAndNext() {
+            let finalText = document.getElementById('confirmation-text').innerText.replace(/"/g, '').trim();
+            if (finalText !== "") {
+                capturedTasks.push({ gatilho: currentQueue[currentIndex], tarefa: finalText });
+            }
+            currentIndex++;
+            loadTrigger();
+        }
+
+        function resumeListening() {
+            synth.cancel();
+            showView('capture-view');
+            document.getElementById('transcription-display').innerHTML = currentTranscription + ' <i style="color:#bdc3c7;">(continue a falar...)</i>';
+            safeStartRecognition();
+            if (currentSessionType === 'guiada') {
+                timerPrincipal = setTimeout(() => triggerIntervention(), 30000);
+            }
+        }
+
+        function triggerIntervention() {
+            if (currentViewId !== 'capture-view' || currentSessionType === 'livre') return; 
+            
+            safeStopRecognition();
+            showView('intervention-view');
+            
+            const utterance = new SpeechSynthesisUtterance("Precisa de mais tempo?");
+            utterance.lang = 'pt-PT';
+            synth.speak(utterance);
+
+            timerIntervencao = setTimeout(() => { skipTrigger(); }, 5000);
+        }
+
+        function addTime() {
+            clearTimeouts();
+            showView('capture-view');
+            safeStartRecognition();
+            timerPrincipal = setTimeout(() => triggerIntervention(), 15000);
+        }
+
+        function skipTrigger() {
+            synth.cancel();
+            currentIndex++;
+            loadTrigger();
+        }
+
+        function endSession() {
+            clearTimeouts();
+            safeStopRecognition();
+            synth.cancel();
+            
+            // Se for inserção livre, salva o que estiver na tela atual antes de fechar
+            if (currentSessionType === 'livre') {
+                currentTranscription = document.getElementById('transcription-display').innerText.replace('A ouvir...', '').trim();
+                if (currentTranscription !== "") {
+                    capturedTasks.push({ gatilho: "Desabafo Livre", tarefa: currentTranscription });
+                }
+            }
+
+            totalTimeSeconds = Math.round((Date.now() - sessionStartTime) / 1000);
+
+            let textoConclusao = currentSessionTag === 'registo' ? "Tudo registado!" : "Tudo planeado!";
+
+            document.getElementById('summary-stats').innerText = `${textoConclusao}\nCapturou ${capturedTasks.length} blocos de informação.`;
+            
+            document.getElementById('btn-sheets').style.display = capturedTasks.length > 0 ? 'block' : 'none';
+            
+            showView('summary-view');
+        }
+
+        function clearTimeouts() {
+            clearTimeout(timerPrincipal);
+            clearTimeout(timerSilencio);
+            clearTimeout(timerIntervencao);
+        }
+
+        // Exportação
+        function exportToObsidian() {
+            const date = new Date().toISOString().split('T')[0];
+            const tags = `[captura, mind-clearing, ${currentSessionTag}, ${currentSessionType}]`;
+            
+            let mdContent = `---\ntags: ${tags}\ndate: ${date}\nusuario: ${currentUser}\nsessao_id: ${sessionId}\ntempo_segundos: ${totalTimeSeconds}\n---\n\n# Mind Clearing - ${date}\n**Utilizador:** ${currentUser}\n**Modo:** ${currentSessionMode} (${currentSessionType})\n\n`;
+            
+            if (capturedTasks.length === 0) {
+                mdContent += "*Nenhum item capturado nesta sessão.*\n";
+            } else {
+                capturedTasks.forEach(item => {
+                    mdContent += `### ${item.gatilho}\n- [ ] ${item.tarefa}\n\n`;
+                });
+            }
+
+            const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `Captura_${currentSessionTag}_${date}.md`;
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+
+            const btn = document.querySelector('button[onclick="exportToObsidian()"]');
+            const originalText = btn.innerText;
+            btn.innerHTML = "✅ Guardado com sucesso!";
+            btn.style.backgroundColor = "var(--success-color)";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = ""; 
+            }, 3000);
+        }
+
+        // Integração Google Sheets
+        function sendToGoogleSheets() {
+            if (capturedTasks.length === 0) return;
+
+            const url = "https://script.google.com/macros/s/AKfycbzHxNTBNfmKETZ9D_h0m9xfah0Go7JSo6wHx01zai2BdfZdMk87fHiaSun1Rt8K88QMCg/exec";
+
+            const btn = document.getElementById('btn-sheets');
+            const originalText = btn.innerText;
+            btn.innerText = "A enviar...";
+            btn.disabled = true;
+
+            const payload = {
+                sessaoId: sessionId,
+                nome: currentUser,
+                modo: currentSessionMode,
+                tipo: currentSessionType,
+                tempo_segundos: totalTimeSeconds,
+                tarefas: capturedTasks
+            };
+
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                btn.innerHTML = "✅ Enviado com sucesso!";
+                btn.style.backgroundColor = "var(--success-color)";
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                    btn.style.backgroundColor = ""; 
+                }, 3000);
+            })
+            .catch(err => {
+                console.error(err);
+                btn.innerText = "Erro ao enviar";
+                btn.style.backgroundColor = "#e74c3c";
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                    btn.style.backgroundColor = "var(--sheets-color)";
+                }, 3000);
+            });
+        }
+    </script>
+</body>
+</html>
